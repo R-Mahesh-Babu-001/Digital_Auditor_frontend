@@ -28,18 +28,18 @@ export const PageExtractionPanel: React.FC<PageExtractionPanelProps> = ({
   return (
     <div className="border border-slate-200 rounded-lg bg-white overflow-hidden">
       <div className="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
+        <span className="type-description font-semibold text-slate-700 uppercase tracking-wider">
           Extracted Page Data
         </span>
         {page.language && (
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
+          <span className="type-description font-mono px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">
             lang: {page.language}
           </span>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-slate-200 bg-slate-50/50 text-[11px] font-medium">
+      <div className="flex border-b border-slate-200 bg-slate-50/50 type-description font-medium">
         {(['overview', 'headings', 'content', 'links', 'html'] as const).map((tab) => (
           <button
             key={tab}
@@ -60,17 +60,17 @@ export const PageExtractionPanel: React.FC<PageExtractionPanelProps> = ({
         {activeTab === 'overview' && (
           <div className="space-y-2">
             <div>
-              <div className="text-[10px] font-semibold text-slate-400 uppercase">Title</div>
-              <div className="text-slate-900 font-medium">{page.page_title || '—'}</div>
+              <div className="type-description font-medium text-slate-400 uppercase">Title</div>
+              <div className="type-body text-slate-900 font-medium">{page.page_title || '—'}</div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold text-slate-400 uppercase">Final URL</div>
-              <div className="text-slate-700 font-mono text-[11px] break-all">{page.final_url}</div>
+              <div className="type-description font-medium text-slate-400 uppercase">Final URL</div>
+              <div className="type-description font-mono text-slate-700 break-all">{page.final_url}</div>
             </div>
             {page.canonical_url && (
               <div>
-                <div className="text-[10px] font-semibold text-slate-400 uppercase">Canonical URL</div>
-                <div className="text-slate-700 font-mono text-[11px] break-all">{page.canonical_url}</div>
+                <div className="type-description font-medium text-slate-400 uppercase">Canonical URL</div>
+                <div className="type-description font-mono text-slate-700 break-all">{page.canonical_url}</div>
               </div>
             )}
             {page.page_description && (

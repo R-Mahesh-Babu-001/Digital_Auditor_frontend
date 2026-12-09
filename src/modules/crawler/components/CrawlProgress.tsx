@@ -23,8 +23,8 @@ export const CrawlProgress: React.FC<CrawlProgressProps> = ({
       <div className="p-3 rounded-lg border border-sky-200 bg-sky-50/70 flex items-center gap-2.5">
         <span className="material-symbols-outlined text-sky-600 text-[18px] animate-spin">sync</span>
         <div>
-          <div className="text-xs font-semibold text-sky-900">Launching Playwright Crawler...</div>
-          <div className="text-[11px] text-sky-700">Initializing Chromium browser context</div>
+          <div className="type-description font-semibold text-sky-900">Launching Playwright Crawler...</div>
+          <div className="type-description text-sky-700">Initializing Chromium browser context</div>
         </div>
       </div>
     );
@@ -32,7 +32,7 @@ export const CrawlProgress: React.FC<CrawlProgressProps> = ({
 
   if (error && !crawlStatus) {
     return (
-      <div className="p-3 rounded-lg border border-rose-200 bg-rose-50 text-xs text-rose-700">
+      <div className="p-3 rounded-lg border border-rose-200 bg-rose-50 type-body text-rose-700">
         <span className="font-semibold">Crawl Error:</span> {error}
       </div>
     );
@@ -42,8 +42,8 @@ export const CrawlProgress: React.FC<CrawlProgressProps> = ({
     return (
       <div className="p-3 text-center rounded-lg border border-dashed border-slate-200 bg-slate-50">
         <span className="material-symbols-outlined text-slate-400 text-[20px] mb-1">travel_explore</span>
-        <p className="text-xs text-slate-600 font-medium">No active website crawl</p>
-        <p className="text-[11px] text-slate-400 mt-0.5">
+        <p className="type-description font-medium text-slate-600">No active website crawl</p>
+        <p className="type-description text-slate-400 mt-0.5">
           Submit a website URL in the chat input to launch Playwright Chromium and crawl internal pages.
         </p>
       </div>

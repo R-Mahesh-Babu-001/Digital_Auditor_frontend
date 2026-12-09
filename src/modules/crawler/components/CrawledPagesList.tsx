@@ -19,7 +19,7 @@ export const CrawledPagesList: React.FC<CrawledPagesListProps> = ({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+        <span className="type-description font-semibold text-slate-600 uppercase tracking-wider">
           Crawled Pages ({pages.length})
         </span>
       </div>
@@ -42,15 +42,15 @@ export const CrawledPagesList: React.FC<CrawledPagesListProps> = ({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold text-slate-900 truncate">
+                  <div className="type-description font-semibold text-slate-900 truncate">
                     {page.page_title || page.final_url}
                   </div>
-                  <div className="text-[11px] font-mono text-slate-500 truncate mt-0.5">
+                  <div className="type-description font-mono text-slate-500 truncate mt-0.5">
                     {page.final_url}
                   </div>
                 </div>
                 <span
-                  className={`px-1.5 py-0.5 rounded text-[10px] font-semibold flex-shrink-0 ${
+                  className={`px-1.5 py-0.5 rounded type-description font-mono font-semibold flex-shrink-0 ${
                     isSuccess
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       : 'bg-rose-50 text-rose-700 border border-rose-200'
@@ -60,7 +60,7 @@ export const CrawledPagesList: React.FC<CrawledPagesListProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-3 mt-1.5 text-[10px] text-slate-500">
+              <div className="flex items-center gap-3 mt-1.5 type-description font-mono text-slate-500">
                 <span>Depth {page.depth}</span>
                 <span>•</span>
                 <span>{page.headings_count} headings</span>

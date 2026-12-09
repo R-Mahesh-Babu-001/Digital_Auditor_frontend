@@ -71,14 +71,32 @@ export function useAudit(options: UseAuditOptions = {}) {
   }, [auditId, clearPoll, pollAudit]);
 
   const beginAudit = useCallback(
-    async (url: string, maxPages = 15, maxDepth = 3): Promise<AuditStartResponse> => {
+    async (
+      url: string,
+      maxPages = 15,
+      maxDepth = 3,
+      threadId?: string,
+      guidelineId?: string | null,
+      workspaceId?: string | null,
+      conversationId?: string,
+      messageId?: string
+    ): Promise<AuditStartResponse> => {
       clearPoll();
       deliveredRef.current = null;
       setAuditError(null);
       setAuditStatus(null);
       setIsAuditRunning(true);
       try {
-        const res = await startAuditRun({ url, max_pages: maxPages, max_depth: maxDepth });
+        const res = await startAuditRun({
+          url,
+          max_pages: maxPages,
+          max_depth: maxDepth,
+          thread_id: threadId,
+          conversation_id: conversationId,
+          message_id: messageId,
+          guideline_id: guidelineId ?? null,
+          workspace_id: workspaceId ?? null,
+        });
         setAuditId(res.audit_id);
         return res;
       } catch (err: unknown) {

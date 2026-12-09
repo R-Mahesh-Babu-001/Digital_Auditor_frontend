@@ -1,7 +1,14 @@
+import type { CitationReference, EvidenceCitationReference } from '../guidelines';
+
 export interface AuditStartRequest {
   url: string;
   max_pages?: number;
   max_depth?: number;
+  thread_id?: string;
+  conversation_id?: string;
+  message_id?: string;
+  guideline_id?: string | null;
+  workspace_id?: string | null;
 }
 
 export interface AuditStartResponse {
@@ -9,6 +16,8 @@ export interface AuditStartResponse {
   crawl_id: string;
   status: string;
   url: string;
+  thread_id?: string | null;
+  conversation_id?: string | null;
 }
 
 export interface AuditCoverage {
@@ -28,6 +37,10 @@ export interface AuditStatusResponse {
   coverage: AuditCoverage;
   findings_count: number;
   report_markdown: string | null;
+  guideline_id?: string | null;
+  guideline_filename?: string | null;
+  citations?: CitationReference[];
+  evidence_citations?: EvidenceCitationReference[];
   error: string | null;
   created_at: string | null;
   completed_at: string | null;

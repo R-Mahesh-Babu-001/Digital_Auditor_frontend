@@ -4,6 +4,7 @@ import {
   getCrawledPage,
   getCrawlResults,
   getCrawlStatus,
+  getEventsStreamUrl,
   getLiveStreamUrl,
   pauseCrawl,
   refreshCrawledPageScreenshot,
@@ -87,9 +88,53 @@ export function useCrawler() {
       pollStatus(crawlId);
     }, 1500);
 
+    let eventSource: EventSource | null = null;
+    if (typeof EventSource !== 'undefined') {
+      try {
+        eventSource = new EventSource(getEventsStreamUrl(crawlId));
+        eventSource.onmessage = (ev) => {
+          try {
+            const payload = JSON.parse(ev.data);
+            setStatus((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    status: payload.status ?? prev.status,
+                    pages_discovered: payload.pages_discovered ?? prev.pages_discovered,
+                    pages_queued: payload.pages_queued ?? prev.pages_queued,
+                    pages_visited: payload.pages_visited ?? prev.pages_visited,
+                    pages_succeeded: payload.pages_succeeded ?? prev.pages_succeeded,
+                    pages_failed: payload.pages_failed ?? prev.pages_failed,
+                    pages_skipped: payload.pages_skipped ?? prev.pages_skipped,
+                    current_url: payload.url ?? prev.current_url,
+                    current_action: payload.message ?? prev.current_action,
+                  }
+                : prev
+            );
+            if (
+              payload.event_type === 'crawl_completed' ||
+              payload.event_type === 'crawl_cancelled'
+            ) {
+              pollStatus(crawlId);
+              eventSource?.close();
+            }
+          } catch {
+            // Ignore malformed keep-alive or partial event
+          }
+        };
+        eventSource.onerror = () => {
+          // Fall back silently to polling interval already active
+          eventSource?.close();
+        };
+      } catch {
+        // Fallback to polling
+      }
+    }
+
     return () => {
       window.clearTimeout(immediateTimer);
       clearPoll();
+      eventSource?.close();
     };
   }, [crawlId, clearPoll, pollStatus]);
 
