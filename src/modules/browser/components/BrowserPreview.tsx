@@ -47,28 +47,28 @@ export const BrowserPreview: React.FC<BrowserPreviewProps> = ({
     switch (status) {
       case 'loading':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+          <span className="inline-flex items-center gap-1 type-description font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
             Launching Chromium...
           </span>
         );
       case 'error':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+          <span className="inline-flex items-center gap-1 type-description font-medium text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
             Blocked / Failed
           </span>
         );
       case 'loaded':
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+          <span className="inline-flex items-center gap-1 type-description font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             {isRefreshing ? 'Refreshing...' : 'Chromium Active'}
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+          <span className="inline-flex items-center gap-1 type-description font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
             <span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             Idle
           </span>

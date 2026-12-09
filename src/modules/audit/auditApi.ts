@@ -1,3 +1,4 @@
+import { apiFetch } from '../auth/authApi';
 import type { AuditStartRequest, AuditStartResponse, AuditStatusResponse } from './types';
 
 async function parseError(response: Response, fallback: string): Promise<string> {
@@ -11,7 +12,7 @@ async function parseError(response: Response, fallback: string): Promise<string>
 }
 
 export async function startAuditRun(request: AuditStartRequest): Promise<AuditStartResponse> {
-  const response = await fetch('/api/audit/runs/start', {
+  const response = await apiFetch('/api/audit/runs/start', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
@@ -23,7 +24,7 @@ export async function startAuditRun(request: AuditStartRequest): Promise<AuditSt
 }
 
 export async function getAuditRunStatus(auditId: string): Promise<AuditStatusResponse> {
-  const response = await fetch(`/api/audit/runs/${encodeURIComponent(auditId)}/status`);
+  const response = await apiFetch(`/api/audit/runs/${encodeURIComponent(auditId)}/status`);
   if (!response.ok) {
     throw new Error(await parseError(response, `Failed to fetch audit status (${response.status})`));
   }
@@ -31,7 +32,7 @@ export async function getAuditRunStatus(auditId: string): Promise<AuditStatusRes
 }
 
 export async function cancelAuditRun(auditId: string): Promise<AuditStatusResponse> {
-  const response = await fetch(`/api/audit/runs/${encodeURIComponent(auditId)}/cancel`, {
+  const response = await apiFetch(`/api/audit/runs/${encodeURIComponent(auditId)}/cancel`, {
     method: 'POST',
   });
   if (!response.ok) {

@@ -1,3 +1,4 @@
+import { apiFetch, getAccessToken } from '../auth/authApi';
 import type {
   CrawlCancelResponse,
   CrawlResultsResponse,
@@ -18,7 +19,7 @@ async function parseError(response: Response, fallback: string): Promise<string>
 }
 
 export async function startCrawl(request: CrawlStartRequest): Promise<CrawlStartResponse> {
-  const response = await fetch('/api/crawler/start', {
+  const response = await apiFetch('/api/crawler/start', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
@@ -30,7 +31,7 @@ export async function startCrawl(request: CrawlStartRequest): Promise<CrawlStart
 }
 
 export async function getCrawlStatus(crawlId: string): Promise<CrawlStatusResponse> {
-  const response = await fetch(`/api/crawler/${encodeURIComponent(crawlId)}/status`);
+  const response = await apiFetch(`/api/crawler/${encodeURIComponent(crawlId)}/status`);
   if (!response.ok) {
     throw new Error(await parseError(response, `Failed to get crawl status (${response.status})`));
   }
@@ -38,7 +39,7 @@ export async function getCrawlStatus(crawlId: string): Promise<CrawlStatusRespon
 }
 
 export async function getCrawlResults(crawlId: string): Promise<CrawlResultsResponse> {
-  const response = await fetch(`/api/crawler/${encodeURIComponent(crawlId)}/results`);
+  const response = await apiFetch(`/api/crawler/${encodeURIComponent(crawlId)}/results`);
   if (!response.ok) {
     throw new Error(await parseError(response, `Failed to get crawl results (${response.status})`));
   }
@@ -46,7 +47,7 @@ export async function getCrawlResults(crawlId: string): Promise<CrawlResultsResp
 }
 
 export async function getCrawledPage(crawlId: string, pageId: string): Promise<PageDetail> {
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/crawler/${encodeURIComponent(crawlId)}/pages/${encodeURIComponent(pageId)}`
   );
   if (!response.ok) {
@@ -59,7 +60,7 @@ export async function refreshCrawledPageScreenshot(
   crawlId: string,
   pageId: string
 ): Promise<{ crawl_id: string; page_id: string; final_url: string; screenshot: string }> {
-  const response = await fetch(
+  const response = await apiFetch(
     `/api/crawler/${encodeURIComponent(crawlId)}/pages/${encodeURIComponent(pageId)}/refresh-screenshot`,
     { method: 'POST' }
   );
@@ -70,7 +71,7 @@ export async function refreshCrawledPageScreenshot(
 }
 
 export async function pauseCrawl(crawlId: string): Promise<CrawlCancelResponse> {
-  const response = await fetch(`/api/crawler/${encodeURIComponent(crawlId)}/pause`, {
+  const response = await apiFetch(`/api/crawler/${encodeURIComponent(crawlId)}/pause`, {
     method: 'POST',
   });
   if (!response.ok) {
@@ -80,7 +81,7 @@ export async function pauseCrawl(crawlId: string): Promise<CrawlCancelResponse> 
 }
 
 export async function resumeCrawl(crawlId: string): Promise<CrawlCancelResponse> {
-  const response = await fetch(`/api/crawler/${encodeURIComponent(crawlId)}/resume`, {
+  const response = await apiFetch(`/api/crawler/${encodeURIComponent(crawlId)}/resume`, {
     method: 'POST',
   });
   if (!response.ok) {
@@ -90,11 +91,19 @@ export async function resumeCrawl(crawlId: string): Promise<CrawlCancelResponse>
 }
 
 export function getLiveStreamUrl(crawlId: string): string {
-  return `/api/crawler/${encodeURIComponent(crawlId)}/stream`;
+  const token = getAccessToken();
+  const base = `/api/crawler/${encodeURIComponent(crawlId)}/stream`;
+  return token ? `${base}?token=${encodeURIComponent(token)}` : base;
+}
+
+export function getEventsStreamUrl(crawlId: string): string {
+  const token = getAccessToken();
+  const base = `/api/crawler/${encodeURIComponent(crawlId)}/events`;
+  return token ? `${base}?token=${encodeURIComponent(token)}` : base;
 }
 
 export async function cancelCrawl(crawlId: string): Promise<CrawlCancelResponse> {
-  const response = await fetch(`/api/crawler/${encodeURIComponent(crawlId)}/cancel`, {
+  const response = await apiFetch(`/api/crawler/${encodeURIComponent(crawlId)}/cancel`, {
     method: 'POST',
   });
   if (!response.ok) {

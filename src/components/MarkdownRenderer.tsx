@@ -2,9 +2,13 @@ import React from 'react';
 
 interface MarkdownRendererProps {
   content: string;
+  disableLinks?: boolean;
 }
 
-export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
+export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
+  content,
+  disableLinks = false,
+}) => {
   // Parse lines and blocks
   const renderFormattedText = (text: string) => {
     // Process links, bold, italic, inline code
@@ -27,17 +31,21 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
         const splitIdx = raw.indexOf('](');
         const label = raw.slice(1, splitIdx);
         const href = raw.slice(splitIdx + 2, -1);
-        parts.push(
-          <a
-            key={key++}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: '#0284c7', textDecoration: 'underline', wordBreak: 'break-all' }}
-          >
-            {label}
-          </a>
-        );
+        if (disableLinks) {
+          parts.push(label);
+        } else {
+          parts.push(
+            <a
+              key={key++}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: '#0284c7', textDecoration: 'underline', wordBreak: 'break-all' }}
+            >
+              {label}
+            </a>
+          );
+        }
       } else if (raw.startsWith('**') && raw.endsWith('**')) {
         parts.push(
           <strong key={key++} style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
@@ -50,12 +58,13 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
             key={key++}
             style={{
               fontFamily: 'var(--font-mono)',
-              fontSize: '12.5px',
+              fontSize: '0.86em',
               backgroundColor: 'var(--color-surface-container-low)',
               color: 'var(--color-primary-dark)',
               padding: '2px 6px',
               borderRadius: 'var(--radius-sm)',
               border: '1px solid var(--color-border)',
+              overflowWrap: 'anywhere',
             }}
           >
             {raw.slice(1, -1)}
@@ -104,7 +113,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
           style={{
             width: '100%',
             borderCollapse: 'collapse',
-            fontSize: '13px',
+            fontFamily: 'var(--font-sans)',
+            fontSize: 'var(--text-body)',
+            fontWeight: 'var(--weight-body)',
+            lineHeight: 'var(--leading-body)',
             textAlign: 'left',
           }}
         >
@@ -114,11 +126,12 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
                 <th
                   key={idx}
                   style={{
-                    padding: '10px 14px',
+                    padding: '9px 12px',
                     fontWeight: 600,
                     color: 'var(--color-text-primary)',
-                    fontSize: '12px',
-                    letterSpacing: '0.02em',
+                    fontSize: 'var(--text-description)',
+                    letterSpacing: '0.01em',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   {col.trim()}
@@ -139,9 +152,11 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
                   <td
                     key={cIdx}
                     style={{
-                      padding: '10px 14px',
+                      padding: '8px 12px',
                       color: 'var(--color-text-secondary)',
-                      lineHeight: 1.5,
+                      lineHeight: 'var(--leading-body)',
+                      verticalAlign: 'top',
+                      overflowWrap: 'anywhere',
                     }}
                   >
                     {renderFormattedText(cell.trim())}
@@ -245,8 +260,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
         <h1
           key={i}
           style={{
-            fontSize: '22px',
-            fontWeight: 700,
+            fontFamily: 'var(--font-heading)',
+            fontSize: 'var(--text-main-heading)',
+            fontWeight: 'var(--weight-heading)',
+            lineHeight: 'var(--leading-heading)',
             color: 'var(--color-text-primary)',
             margin: '20px 0 10px',
             letterSpacing: '-0.02em',
@@ -262,8 +279,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
         <h2
           key={i}
           style={{
-            fontSize: '18px',
-            fontWeight: 600,
+            fontFamily: 'var(--font-heading)',
+            fontSize: 'var(--text-section-heading)',
+            fontWeight: 'var(--weight-section)',
+            lineHeight: 'var(--leading-section)',
             color: 'var(--color-primary-dark)',
             margin: '18px 0 8px',
             letterSpacing: '-0.015em',
@@ -279,8 +298,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
         <h3
           key={i}
           style={{
-            fontSize: '15px',
-            fontWeight: 600,
+            fontFamily: 'var(--font-heading)',
+            fontSize: '16px',
+            fontWeight: 'var(--weight-section)',
+            lineHeight: 'var(--leading-section)',
             color: 'var(--color-text-primary)',
             margin: '14px 0 6px',
             letterSpacing: '-0.01em',
@@ -301,9 +322,9 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
             display: 'flex',
             alignItems: 'flex-start',
             gap: '8px',
-            margin: '4px 0',
+            margin: '5px 0',
             paddingLeft: '6px',
-            lineHeight: 1.6,
+            lineHeight: 'var(--leading-body)',
           }}
         >
           <div
@@ -316,7 +337,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
               flexShrink: 0,
             }}
           />
-          <div style={{ flex: 1, color: 'var(--color-text-primary)', fontSize: '14px' }}>
+          <div style={{ flex: 1, color: 'var(--color-text-primary)', fontSize: 'var(--text-body)', overflowWrap: 'anywhere' }}>
             {renderFormattedText(line.trim().slice(2))}
           </div>
         </div>
@@ -336,20 +357,21 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
             gap: '8px',
             margin: '5px 0',
             paddingLeft: '4px',
-            lineHeight: 1.6,
+            lineHeight: 'var(--leading-body)',
           }}
         >
           <span
             style={{
-              fontWeight: 600,
+              fontFamily: 'var(--font-mono)',
+              fontWeight: 500,
               color: 'var(--color-primary)',
-              fontSize: '13px',
-              minWidth: '18px',
+              fontSize: 'var(--text-body)',
+              minWidth: '20px',
             }}
           >
             {numMatch[1]}.
           </span>
-          <div style={{ flex: 1, color: 'var(--color-text-primary)', fontSize: '14px' }}>
+          <div style={{ flex: 1, color: 'var(--color-text-primary)', fontSize: 'var(--text-body)', overflowWrap: 'anywhere' }}>
             {renderFormattedText(numMatch[2])}
           </div>
         </div>
@@ -362,10 +384,11 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
       <p
         key={i}
         style={{
-          margin: '6px 0',
-          fontSize: '14px',
+          margin: '7px 0',
+          fontSize: 'var(--text-body)',
           color: 'var(--color-text-primary)',
-          lineHeight: 1.625,
+          lineHeight: 'var(--leading-body)',
+          overflowWrap: 'anywhere',
         }}
       >
         {renderFormattedText(line)}
@@ -376,5 +399,5 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
   if (inTable) flushTable(lines.length);
   if (inCodeBlock) flushCodeBlock(lines.length);
 
-  return <div style={{ fontSize: '14px', wordBreak: 'break-word' }}>{elements}</div>;
+  return <div style={{ fontFamily: 'var(--font-sans)', fontSize: 'var(--text-body)', lineHeight: 'var(--leading-body)', overflowWrap: 'anywhere' }}>{elements}</div>;
 };

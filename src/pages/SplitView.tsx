@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { Header } from '../components/layout/Header';
+import React from 'react';
 import { BrowserPreview, type BrowserState } from '../modules/browser';
 import {
   CrawlProgress,
@@ -13,10 +12,10 @@ import {
 interface SplitViewProps {
   onSendMessage: (text: string) => void;
   isLoading: boolean;
-  backendOnline: boolean;
+  chatInput: string;
+  onChatInputChange: (value: string) => void;
   targetUrl: string | null;
   onSelectView: (view: 'chat' | 'split') => void;
-  sidebarCollapsed: boolean;
   browserState: BrowserState;
   onRefreshScreenshot: () => void;
   isRefreshingCrawlScreenshot?: boolean;
@@ -42,10 +41,10 @@ interface SplitViewProps {
 export const SplitView: React.FC<SplitViewProps> = ({
   onSendMessage,
   isLoading,
-  backendOnline,
+  chatInput,
+  onChatInputChange,
   targetUrl,
   onSelectView,
-  sidebarCollapsed,
   browserState,
   onRefreshScreenshot,
   isRefreshingCrawlScreenshot,
@@ -67,9 +66,6 @@ export const SplitView: React.FC<SplitViewProps> = ({
   onCancelCrawl,
   auditPhase,
 }) => {
-  const [input, setInput] = useState('');
-  const leftPadding = sidebarCollapsed ? 'pl-16' : 'pl-60';
-
   const extractDomain = (url: string | null): string => {
     if (!url) return 'Waiting for URL';
     try {
@@ -82,24 +78,15 @@ export const SplitView: React.FC<SplitViewProps> = ({
 
   const handleChatSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
-    onSendMessage(input.trim());
-    setInput('');
+    if (!chatInput.trim() || isLoading) return;
+    onSendMessage(chatInput.trim());
+    onChatInputChange('');
   };
 
   const targetDomain = extractDomain(browserState.finalUrl || targetUrl);
 
   return (
-    <div className={`${leftPadding} flex flex-col h-screen bg-white overflow-hidden transition-all duration-200`}>
-      {/* Top Header */}
-      <Header
-        currentView="split"
-        onSelectView={onSelectView}
-        backendOnline={backendOnline}
-        targetUrl={browserState.finalUrl || targetUrl}
-        sidebarCollapsed={sidebarCollapsed}
-      />
-
+    <div className="flex-1 flex flex-col bg-white overflow-hidden">
       {/* Workspace Body: Split View */}
       <div className="flex-1 flex overflow-hidden p-3 gap-3 bg-white">
         {/* LEFT CRAWL & EXTRACTION PANEL (~384px) */}
@@ -107,15 +94,15 @@ export const SplitView: React.FC<SplitViewProps> = ({
           {/* Panel Header */}
           <div className="p-4 border-b border-slate-100 bg-white flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Live Browser &amp; Crawl</h2>
-              <p className="text-xs text-slate-600 mt-0.5">
-                Target: <span className="font-medium text-sky-600">{targetDomain}</span>
+              <h2 className="type-section-heading text-slate-900">Live Browser &amp; Crawl</h2>
+              <p className="type-description text-slate-600 mt-0.5">
+                Target: <span className="font-mono font-medium text-sky-600">{targetDomain}</span>
               </p>
             </div>
             <button
               type="button"
               onClick={() => onSelectView('chat')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 type-description font-medium transition cursor-pointer"
             >
               <span className="material-symbols-outlined text-[14px]">chat</span>
               <span>Chat Report</span>
@@ -137,7 +124,7 @@ export const SplitView: React.FC<SplitViewProps> = ({
 
             {/* Playwright Website Crawl Progress */}
             <div>
-              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-2">
+              <span className="type-description font-semibold text-slate-600 uppercase tracking-wider block mb-2">
                 Playwright Website Crawl
               </span>
               <CrawlProgress
@@ -149,7 +136,7 @@ export const SplitView: React.FC<SplitViewProps> = ({
                 onCancel={onCancelCrawl}
               />
               {reportNote && crawlStatus?.status === 'completed' && (
-                <p className="text-[11px] text-slate-500 mt-2 bg-slate-50 border border-slate-200 rounded-md p-2">
+                <p className="type-description text-slate-500 mt-2 bg-slate-50 border border-slate-200 rounded-md p-2">
                   {reportNote}
                 </p>
               )}
@@ -183,17 +170,17 @@ export const SplitView: React.FC<SplitViewProps> = ({
                 <span className="material-symbols-outlined text-[18px]">add</span>
               </button>
               <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
+                value={chatInput}
+                onChange={(e) => onChatInputChange(e.target.value)}
                 disabled={isLoading}
-                className="flex-1 bg-transparent text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                className="flex-1 bg-transparent type-body text-slate-900 placeholder:text-slate-400 focus:outline-none"
                 placeholder="Ask about this audit..."
                 type="text"
               />
               <button
-                disabled={!input.trim() || isLoading}
+                disabled={!chatInput.trim() || isLoading}
                 className={`w-7 h-7 rounded-md text-white flex items-center justify-center transition shadow-sm flex-shrink-0 ${
-                  input.trim() && !isLoading
+                  chatInput.trim() && !isLoading
                     ? 'bg-sky-600 hover:bg-sky-700 cursor-pointer'
                     : 'bg-slate-300 cursor-not-allowed'
                 }`}
